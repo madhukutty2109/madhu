@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abinaya & Gugan — Wedding Memories</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a0a0f;
+    color: #f5e6ea;
+    font-family: Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating petals */
+  .petal {
+    position: fixed;
+    width: 10px;
+    height: 14px;
+    background: #e8a0b4;
+    border-radius: 50% 0 50% 0;
+    opacity: 0.5;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-20px) rotate(0deg);   opacity: 0.6; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    text-align: center;
+    padding: 80px 20px 60px;
+    z-index: 1;
+  }
+
+  .heart-top {
+    font-size: 48px;
+    color: #c0526e;
+    animation: pulse 2s ease-in-out infinite;
+    display: block;
+    margin-bottom: 20px;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.15); }
+  }
+
+  .couple-names {
+    font-size: clamp(32px, 7vw, 60px);
+    color: #f7c5d4;
+    letter-spacing: 2px;
+    font-weight: normal;
+    text-shadow: 0 0 30px #c0526e55;
+    margin-bottom: 12px;
+  }
+
+  .ampersand {
+    color: #c0526e;
+    font-size: 1.2em;
+  }
+
+  .wedding-date {
+    font-size: 18px;
+    color: #d4899e;
+    letter-spacing: 4px;
+    margin-bottom: 28px;
+    font-family: 'Gill Sans', sans-serif;
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 0 auto 32px;
+    max-width: 340px;
+  }
+  .divider-line { flex: 1; height: 1px; background: #c0526e55; }
+  .divider-heart { color: #c0526e; font-size: 18px; }
+
+  .message-quote {
+    font-size: 17px;
+    color: #e8bfca;
+    font-style: italic;
+    max-width: 480px;
+    margin: 0 auto 16px;
+    line-height: 1.8;
+  }
+
+  /* Upload section */
+  .upload-section {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  .section-title {
+    text-align: center;
+    font-size: 22px;
+    color: #f7c5d4;
+    margin-bottom: 8px;
+    font-weight: normal;
+    letter-spacing: 1px;
+  }
+
+  .section-sub {
+    text-align: center;
+    font-size: 14px;
+    color: #a06070;
+    margin-bottom: 28px;
+    font-family: sans-serif;
+  }
+
+  .upload-box {
+    border: 2px dashed #c0526e55;
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    background: #2a1018;
+    margin-bottom: 32px;
+  }
+  .upload-box:hover { border-color: #c0526e; background: #35141f; }
+  .upload-box input { display: none; }
+  .upload-icon { font-size: 40px; color: #c0526e; margin-bottom: 12px; }
+  .upload-text { font-size: 15px; color: #d4899e; font-family: sans-serif; }
+  .upload-hint { font-size: 12px; color: #805060; margin-top: 6px; font-family: sans-serif; }
+
+  /* Gallery grid */
+  .gallery {
+    columns: 3;
+    column-gap: 12px;
+    margin-bottom: 40px;
+  }
+  @media (max-width: 600px) { .gallery { columns: 2; } }
+  @media (max-width: 380px) { .gallery { columns: 1; } }
+
+  .gallery-item {
+    break-inside: avoid;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    border: 1px solid #c0526e33;
+    transition: transform 0.2s;
+  }
+  .gallery-item:hover { transform: scale(1.02); }
+  .gallery-item img,
+  .gallery-item video {
+    width: 100%;
+    display: block;
+    border-radius: 10px;
+  }
+  .gallery-item .item-label {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    background: #c0526ecc;
+    color: white;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: sans-serif;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,2,5,0.95);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+  }
+  .lightbox.active { display: flex; }
+
+  .lb-media {
+    max-width: 90vw;
+    max-height: 78vh;
+    border-radius: 12px;
+    object-fit: contain;
+    border: 1px solid #c0526e33;
+  }
+
+  .lb-controls {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin-top: 20px;
+  }
+  .lb-btn {
+    background: #2a1018;
+    border: 1px solid #c0526e55;
+    color: #f7c5d4;
+    font-size: 22px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    font-family: sans-serif;
+  }
+  .lb-btn:hover { background: #c0526e; }
+
+  .lb-counter {
+    font-size: 14px;
+    color: #d4899e;
+    font-family: sans-serif;
+    min-width: 60px;
+    text-align: center;
+  }
+
+  .lb-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    font-size: 28px;
+    color: #d4899e;
+    cursor: pointer;
+    background: none;
+    border: none;
+    line-height: 1;
+  }
+  .lb-close:hover { color: #f7c5d4; }
+
+  .lb-caption {
+    font-size: 13px;
+    color: #a06070;
+    margin-top: 10px;
+    font-family: sans-serif;
+  }
+
+  /* Slideshow auto mode */
+  .lb-auto-btn {
+    background: #c0526e22;
+    border: 1px solid #c0526e55;
+    color: #f7c5d4;
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: sans-serif;
+    transition: background 0.2s;
+  }
+  .lb-auto-btn.playing { background: #c0526e; border-color: #c0526e; }
+  .lb-auto-btn:hover { background: #c0526e; }
+
+  /* Footer */
+  .footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 40px 20px;
+    border-top: 1px solid #c0526e22;
+    color: #805060;
+    font-size: 13px;
+    font-family: sans-serif;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #805060;
+    font-family: sans-serif;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating petals -->
+<div id="petals"></div>
+
+<!-- Hero -->
+<div class="hero">
+  <span class="heart-top">♥</span>
+  <h1 class="couple-names">Abinaya <span class="ampersand">&</span> Gugan</h1>
+  <p class="wedding-date">18 · 06 · 2026</p>
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-heart">✦</span>
+    <div class="divider-line"></div>
+  </div>
+  <p class="message-quote">"Be a lovely couple &amp; understanding partners as long"</p>
+</div>
+
+<!-- Upload & Gallery -->
+<div class="upload-section">
+
+  <h2 class="section-title">Our Memories</h2>
+  <p class="section-sub">Upload photos &amp; videos — tap any to view as a slideshow</p>
+
+  <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+    <input type="file" id="fileInput" accept="image/*,video/*" multiple onchange="handleFiles(this.files)">
+    <div class="upload-icon">📷</div>
+    <div class="upload-text">Tap to add photos &amp; videos</div>
+    <div class="upload-hint">JPG, PNG, MP4, MOV — max 20 files</div>
+  </div>
+
+  <div class="gallery" id="gallery">
+    <div class="empty-state" id="emptyState">
+      Your photos &amp; videos will appear here ♥
+    </div>
+  </div>
+
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" onclick="closeLightbox()">✕</button>
+
+  <div id="lbMediaWrap"></div>
+
+  <div class="lb-controls">
+    <button class="lb-btn" onclick="changeMedia(-1)">&#8592;</button>
+    <span class="lb-counter" id="lbCounter">1 / 1</span>
+    <button class="lb-btn" onclick="changeMedia(1)">&#8594;</button>
+  </div>
+
+  <div style="display:flex; gap:12px; margin-top:14px; align-items:center;">
+    <button class="lb-auto-btn" id="autoBtn" onclick="toggleAuto()">▶ Auto slideshow</button>
+    <span class="lb-caption" id="lbCaption"></span>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  Made with love for Abinaya &amp; Gugan ♥ · 18 June 2026
+</div>
+
+<script>
+  // Petals
+  const petalContainer = document.getElementById('petals');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (6 + Math.random() * 10) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.width = (8 + Math.random() * 10) + 'px';
+    p.style.height = (10 + Math.random() * 12) + 'px';
+    p.style.opacity = 0.3 + Math.random() * 0.4;
+    const hue = 330 + Math.floor(Math.random() * 30);
+    p.style.background = `hsl(${hue},60%,70%)`;
+    petalContainer.appendChild(p);
+  }
+
+  // Media store
+  let mediaItems = [];
+  let currentIndex = 0;
+  let autoTimer = null;
+  let isPlaying = false;
+
+  function handleFiles(files) {
+    const gallery = document.getElementById('gallery');
+    const empty = document.getElementById('emptyState');
+    if (empty) empty.remove();
+
+    Array.from(files).forEach(file => {
+      const url = URL.createObjectURL(file);
+      const type = file.type.startsWith('video') ? 'video' : 'image';
+      const idx = mediaItems.length;
+      mediaItems.push({ url, type, name: file.name });
+
+      const item = document.createElement('div');
+      item.className = 'gallery-item';
+      item.onclick = () => openLightbox(idx);
+
+      if (type === 'image') {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = file.name;
+        img.loading = 'lazy';
+        item.appendChild(img);
+      } else {
+        const vid = document.createElement('video');
+        vid.src = url;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.preload = 'metadata';
+        item.appendChild(vid);
+        const lbl = document.createElement('div');
+        lbl.className = 'item-label';
+        lbl.textContent = '▶ Video';
+        item.appendChild(lbl);
+      }
+
+      gallery.appendChild(item);
+    });
+  }
+
+  function openLightbox(idx) {
+    currentIndex = idx;
+    document.getElementById('lightbox').classList.add('active');
+    showMedia();
+  }
+
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('active');
+    stopAuto();
+    const wrap = document.getElementById('lbMediaWrap');
+    wrap.innerHTML = '';
+  }
+
+  function showMedia() {
+    const item = mediaItems[currentIndex];
+    const wrap = document.getElementById('lbMediaWrap');
+    wrap.innerHTML = '';
+
+    if (item.type === 'image') {
+      const img = document.createElement('img');
+      img.src = item.url;
+      img.className = 'lb-media';
+      img.alt = item.name;
+      wrap.appendChild(img);
+    } else {
+      const vid = document.createElement('video');
+      vid.src = item.url;
+      vid.className = 'lb-media';
+      vid.controls = true;
+      vid.autoplay = true;
+      wrap.appendChild(vid);
+    }
+
+    document.getElementById('lbCounter').textContent =
+      (currentIndex + 1) + ' / ' + mediaItems.length;
+    document.getElementById('lbCaption').textContent = item.name;
+  }
+
+  function changeMedia(dir) {
+    currentIndex = (currentIndex + dir + mediaItems.length) % mediaItems.length;
+    showMedia();
+  }
+
+  function toggleAuto() {
+    if (isPlaying) { stopAuto(); } else { startAuto(); }
+  }
+
+  function startAuto() {
+    isPlaying = true;
+    document.getElementById('autoBtn').classList.add('playing');
+    document.getElementById('autoBtn').textContent = '⏸ Pause slideshow';
+    autoTimer = setInterval(() => changeMedia(1), 3500);
+  }
+
+  function stopAuto() {
+    isPlaying = false;
+    document.getElementById('autoBtn').classList.remove('playing');
+    document.getElementById('autoBtn').textContent = '▶ Auto slideshow';
+    clearInterval(autoTimer);
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', e => {
+    if (!document.getElementById('lightbox').classList.contains('active')) return;
+    if (e.key === 'ArrowRight') changeMedia(1);
+    if (e.key === 'ArrowLeft')  changeMedia(-1);
+    if (e.key === 'Escape')     closeLightbox();
+  });
+</script>
+</body>
+</html>
